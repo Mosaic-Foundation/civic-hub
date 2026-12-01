@@ -84,6 +84,7 @@ IDEAS.md
 !/tests/unit/
 /tests/unit/*
 !/tests/unit/releaseCatalogGuard.test.ts
+!/tests/unit/resendRetry.test.ts
 /scripts/*
 !/scripts/kernel-sync.mjs
 !/scripts/cleanupProdLegacyTables.ts
