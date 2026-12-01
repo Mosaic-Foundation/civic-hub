@@ -16,6 +16,7 @@
     "LICENSING.md"
   ],
   "kernelOnly": [
+    "CLAUDE.md",
     "README.md",
     "docs/ARCHITECTURE.md",
     "docs/IDENTITY.md",
