@@ -11,10 +11,10 @@
 // as a site like bengo.pub answers at its root. A browser never asks for
 // these types, so people still get the website.
 //
-// The rewrite goes straight to the API function (/api/ap/hub; api/index.ts
-// strips /api), where the kernel's fediverse feature serves the account. The
-// address the server asked for stays the same; the account it gets back names
-// its own address (https://<hub>/ap/hub), which Mastodon then uses.
+// The answer is a redirect to the account's own address (/ap/hub), which
+// Mastodon and other servers follow. A rewrite (PR 28) reached the API
+// function but with the request's address still "/", so the kernel answered
+// with the API's index instead of the account (checked on dev, 2026-12-03).
 
 export const config = { matcher: "/" };
 
@@ -26,8 +26,8 @@ export function wantsActivityPub(accept: string | null): boolean {
 export default function middleware(request: Request): Response | undefined {
   if (request.method !== "GET" && request.method !== "HEAD") return undefined;
   if (!wantsActivityPub(request.headers.get("accept"))) return undefined;
-  // What @vercel/functions' rewrite() sends, without adding the package.
   return new Response(null, {
-    headers: { "x-middleware-rewrite": new URL("/api/ap/hub", request.url).href },
+    status: 302,
+    headers: { location: new URL("/ap/hub", request.url).href, vary: "Accept" },
   });
 }
