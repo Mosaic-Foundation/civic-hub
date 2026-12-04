@@ -9,6 +9,7 @@
     "api/",
     "supabase/config.toml",
     "vercel.json",
+    "middleware.ts",
     ".github/",
     ".claude/",
     ".gitignore",
