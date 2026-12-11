@@ -37,7 +37,7 @@ export const civicPalette: SpacePalette = {
     { kind: "announcement-author", section: "announcements", order: 4, meta: true },
     { kind: "news", section: "news", order: 4, meta: true },
     { kind: "wordcloud", section: "word_clouds", order: 5, meta: true },
-    { kind: "proposal", section: "proposals", order: 6 },
+    { kind: "proposal", section: "proposals", order: 6, meta: true },
     { kind: "proposal-closed", section: "proposals", order: 7, note: "Results" },
     { kind: "project-created", section: "projects", order: 8, meta: true },
     { kind: "project-updated", section: "projects", order: 9, meta: true, note: "Update" },
