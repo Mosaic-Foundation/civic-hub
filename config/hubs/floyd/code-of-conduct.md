@@ -1,9 +1,18 @@
 # Code of Conduct
 
-*Last updated: 2026-09-07*
-*Version: 1.2*
+*Last updated: 2026-12-14*
+*Version: 1.3*
 
 The Floyd Civic Hub is a place for residents of Floyd County to engage with each other and with local government. For that to work, everyone needs to be able to participate without being harassed, attacked, or drowned out. This Code of Conduct describes how we keep the Hub civil — and, just as important, how we avoid the far worse problem of silencing opinions we happen to disagree with.
+
+## In short
+
+- Argue with ideas, not people. Disagree as sharply as you like, without insults.
+- No harassment, threats, slurs or swearing.
+- Don't share anyone's private information, or repost private things about people from other sites.
+- No spam, and don't pretend to be someone else.
+- Speak for yourself: no posting for pay on someone else's behalf, and no faking how much support or opposition something has.
+- Opinions are never removed for being unpopular. Admins remove posts that break these rules, log every removal, and tell you why when they can. You can appeal at contact@civic.social.
 
 ## Our north star: decorum, not opinion
 
@@ -25,6 +34,7 @@ Content that:
 - **Imports or reposts private content about specific people from other platforms** — for example, screenshots or copied social-media posts. Keep discussion on the Hub self-contained: engage with what people say *here*, not with what they said somewhere else. Linking to authoritative or official sources as references is permitted.
 - **Is spam or obvious off-topic noise** — repetitive posts, commercial solicitation, or content unrelated to Floyd County civic matters.
 - **Impersonates another person** or misrepresents your identity or affiliation to mislead others.
+- **Is posted for pay on someone else's behalf, or fakes how much support or opposition something has** — for example, one person or group posting through several accounts, or people working together to look like unconnected neighbors who happen to agree. Residents organizing openly is fine: asking neighbors to weigh in, sharing a proposal, or speaking as members of a group you name.
 - **Endangers or sexualizes minors** in any way.
 - **Incites imminent violence** or provides specific targets and means for harm.
 
@@ -33,7 +43,7 @@ Content that:
 We will not remove:
 
 - Opinions you disagree with, even strongly.
-- Civil criticism of elected officials, county employees, or any public figure acting in a public capacity.
+- Civil criticism of elected officials, public employees, or any public figure acting in a public capacity.
 - Accurate statements of fact that someone finds embarrassing or inconvenient.
 - Dissenting views on policy — budgets, ordinances, land use, public safety, schools, or any other civic topic.
 - Rhetoric that is blunt, emotional, or forceful, as long as it sticks to ideas rather than attacking people.
@@ -43,11 +53,11 @@ If you complain to us that a post should be removed because it's "wrong" or "hur
 ## How moderation works
 
 - **Two automatic checks run before anything posts.** Comments, conversation statements, and word-cloud entries pass through a list of slurs and profanity: if your submission contains one, it isn't posted, and you'll be told why so you can rephrase. When you create a proposal, vote, project, or conversation, an automated check reads your draft against this Code and tells you what must be fixed before you can submit it. That check looks for violations of the rules above and nothing else — not writing quality, not whether your facts are right, and not whether we agree with you.
-- **You can dispute what an automatic check concludes.** These checks are not the last word. If one flags something you believe is fine, email {CONTACT_EMAIL} and a person will look at it. And if the check can't run at all, your submission goes to human review rather than being blocked.
+- **You can dispute what an automatic check concludes.** These checks are not the last word. If one flags something you believe is fine, email contact@civic.social and a person will look at it. And if the check can't run at all, your submission goes to human review rather than being blocked.
 - An admin reviews reported content and content they encounter in the normal course of running the Hub.
 - If the admin concludes a piece of content violates this Code, they remove it and note the reason in an internal log.
 - Where we can identify how to reach you, we'll tell you your content was removed and why.
-- If you disagree, you can appeal by emailing {CONTACT_EMAIL}. A human will re-examine the decision. We aim to respond within 7 days.
+- If you disagree, you can appeal by emailing contact@civic.social. A human will re-examine the decision. We aim to respond within 7 days.
 - Beyond those checks, moderation is human — and every new proposal, vote, project, and conversation is read by an admin before it appears, whatever the automatic check said. Removal decisions are made by admins, not by an algorithm. This means they won't be instant, but they also won't be arbitrary.
 
 ## Repeat violations
@@ -70,17 +80,17 @@ We commit to being honest about our moderation:
 
 ## Things admins won't do
 
-- Admins won't use their moderation privileges to silence critics of themselves or the Board.
+- Admins won't use their moderation privileges to silence critics of themselves or the Board of Supervisors.
 - Admins won't remove content based on its political viewpoint.
 - Admins won't moderate in secret — every removal is logged.
 - Admins won't share information about one resident with another except as required by law or safety.
 
-If you believe an admin has violated any of these, tell us at {CONTACT_EMAIL}. If the admin is the subject of the complaint, we'll escalate to an independent reviewer.
+If you believe an admin has violated any of these, tell us at contact@civic.social. If the admin is the subject of the complaint, we'll escalate to an independent reviewer.
 
 ## Contact
 
 To report a Code of Conduct violation or appeal a moderation decision:
 
-{CONTACT_EMAIL}
+contact@civic.social
 
 Please include the URL of the content or a description of the situation, and what specifically you believe violates (or doesn't) this Code.
