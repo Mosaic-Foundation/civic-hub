@@ -46,8 +46,9 @@ does not wait for a second opinion.
 
 ## Copyright (DMCA) notices
 
-The designated agent is Mosaic Foundation, registered in the Copyright
-Office's DMCA Designated Agent Directory (https://www.copyright.gov/dmca-directory/).
+The designated agent is Mosaic Foundation, to be registered in the Copyright
+Office's DMCA Designated Agent Directory (https://www.copyright.gov/dmca-directory/)
+($6 online; not yet registered as of 2026-12-14).
 The registration expires after 3 years and must be renewed, or the safe
 harbor lapses. Keep the renewal date in the admin calendar.
 
