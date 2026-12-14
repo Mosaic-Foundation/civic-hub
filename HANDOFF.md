@@ -4,6 +4,29 @@ Updated after every Claude Code session. Records what was built, what's incomple
 
 ---
 
+## Floyd's Terms and Privacy 1.6, Code of Conduct 1.3, and names off deleted accounts — 2026-12-14
+
+Kernel branch `legal-1-6` (PR first), then this branch `floyd-legal-1-6`, which moves the pin. No migrations, no
+package changes, no catalog entries.
+
+- **Kernel.** Deleting an account clears `community_inputs.author_name` and the person's `process_reviews`
+  name and address, before the account goes. The event log is append-only, so `GET /events` and `/api/feed` scrub
+  names on a deleted account's events for members too (`ActorFacts.gone` in `publicRedaction.ts`). Announcements keep
+  the author name chosen from the hub's author list. `CURRENT_LEGAL_VERSION` 1.6, last updated 2026-12-14, nothing
+  older counts: every member of every hub is asked once. The join step's button is "I agree" (Join when nothing is to
+  be agreed), with the policies line above it, and the agreement is recorded before residency and stops the join if
+  it fails; the re-acceptance dialog's Continue is "I agree" too. `seed-hub-settings.ts` seeds Floyd's
+  `legal.terms`, `legal.privacy` and `legal.code_of_conduct` from `config/hubs/floyd/`, and `--only` takes a comma
+  list.
+- **Here.** `config/hubs/floyd/`: operator Mosaic Foundation, `terms.md` and `privacy.md` 1.6 (the final texts, with
+  "[mailing address]" left until the DMCA agent is registered), `code-of-conduct.md` 1.3 (was a stale 1.2 copy that
+  nothing read; now the shared text as Floyd serves it, plus the paid or faked advocacy rule).
+- **Production is not changed by the release alone.** Floyd's documents and operator are hub settings: write them
+  with `seed-hub-settings.ts --hub floyd --only legal.terms,legal.privacy,legal.code_of_conduct,legal.operator_name`
+  (dry run first), or in Hub settings → Legal. Until then Floyd serves the shared templates, under the 1.6 notice.
+- **Open:** the DMCA agent's mailing address. Not changed: the start page's notice for a hub's creator (the
+  console), and the start page's summaries, which call the Privacy Policy "Privacy Notice".
+
 ## Release checks as browser tests; a conversation's /process/:id link fixed — 2026-11-24
 
 Branch `kernel-release-checks`. No migrations, no package changes, no catalog entries.
