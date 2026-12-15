@@ -1,7 +1,7 @@
 {
   "$comment": "The Mosaic Space Kernel this hub runs on (split trial, step 4). scripts/kernel-sync.mjs lays the kernel's files at this commit into the working tree, then npm ci runs as before. Everything the kernel lays down is git-ignored here; change kernel code in Mosaic-Foundation/mosaic-kernel and move this pin. The deployment slots are the paths this repository owns: the kernel reads or imports them at fixed paths and never overwrites them.",
   "repo": "Mosaic-Foundation/mosaic-kernel",
-  "commit": "db00334fa803822280afb77e91b95033bd2a47cc",
+  "commit": "8326a959045939b0cbcbec580264d58b994a0f50",
   "deploymentSlots": [
     "config/",
     "spaces/civic/",
