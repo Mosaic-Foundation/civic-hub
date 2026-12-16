@@ -254,7 +254,7 @@
     },
     {
       "path": "/api/internal/meeting-summary/run",
-      "schedule": "30 11 * * *"
+      "schedule": "*/10 11-12 * * *"
     },
     {
       "path": "/api/internal/vote-close/run",
