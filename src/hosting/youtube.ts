@@ -30,7 +30,7 @@
 import { hostingEnv } from "../config/env.js";
 // @ts-expect-error — deep import has no declaration file; see above
 import { YoutubeTranscript } from "youtube-transcript/dist/youtube-transcript.esm.js";
-import type { TranscriptSegment, VideoTranscripts } from "../adapters/video.js";
+import { NO_CAPTIONS, type GeneratedTranscript, type TranscriptSegment, type VideoTranscripts } from "../adapters/video.js";
 
 /**
  * Extract the 11-char video id from a watch URL. Returns null on
@@ -93,6 +93,11 @@ async function fetchViaSupadata(
   const url = new URL("https://api.supadata.ai/v1/transcript");
   url.searchParams.set("url", `https://www.youtube.com/watch?v=${videoId}`);
   url.searchParams.set("lang", "en");
+  // The video's own captions only (2026-12-18). Supadata's default, "auto",
+  // makes a transcript from the audio when there are none, at 2 credits a
+  // minute, as a job this call never collected: 675 credits in one day.
+  // That is now generateTranscript's, asked for on purpose and collected.
+  url.searchParams.set("mode", "native");
 
   const controller = new AbortController();
   const t = setTimeout(() => controller.abort(), SUPADATA_TIMEOUT_MS);
@@ -117,8 +122,13 @@ async function fetchViaSupadata(
     clearTimeout(t);
   }
 
+  // 206: the video has no transcript of its own (no captions).
+  if (res.status === 206) throw noCaptions(`Supadata 206: ${(await res.text()).slice(0, 200)}`);
   if (!res.ok) {
     const body = await res.text();
+    if (/transcript-unavailable|not-found-transcript|no transcript/i.test(body)) {
+      throw noCaptions(`Supadata ${res.status}: ${body.slice(0, 200)}`);
+    }
     throw new Error(`Supadata ${res.status}: ${body.slice(0, 300)}`);
   }
 
@@ -129,6 +139,7 @@ async function fetchViaSupadata(
   };
 
   if (data.error) {
+    if (/transcript-unavailable|unavailable/i.test(data.error)) throw noCaptions(`Supadata error: ${data.error}`);
     throw new Error(`Supadata error: ${data.error}`);
   }
 
@@ -147,7 +158,17 @@ async function fetchViaSupadata(
     throw new Error("Supadata returned the transcript as plain text, without timings");
   }
 
-  const raw = (Array.isArray(data.content) ? data.content : []) as Array<{
+  return supadataSegments(data.content);
+}
+
+/** "This video has no captions": the meeting job may then ask generateTranscript. */
+function noCaptions(message: string): Error {
+  return Object.assign(new Error(message), { code: NO_CAPTIONS });
+}
+
+/** Supadata's `content` (offsets in milliseconds) as transcript lines (seconds). */
+function supadataSegments(content: unknown): TranscriptSegment[] {
+  const raw = (Array.isArray(content) ? content : []) as Array<{
     text?: unknown;
     offset?: unknown;
   }>;
@@ -299,8 +320,71 @@ async function fetchViaLibrary(videoId: string): Promise<TranscriptSegment[]> {
   return out;
 }
 
+/** Credits Supadata reckons a request costs (its `x-billable-requests` header), or 0 when it does not say. */
+function billable(res: Response): number {
+  const n = Number(res.headers.get("x-billable-requests"));
+  return Number.isFinite(n) && n > 0 ? Math.round(n) : 0;
+}
+
+async function supadataGet(url: string, apiKey: string): Promise<Response> {
+  const controller = new AbortController();
+  const t = setTimeout(() => controller.abort(), SUPADATA_TIMEOUT_MS);
+  try {
+    return await fetch(url, { method: "GET", headers: { "x-api-key": apiKey, Accept: "application/json" }, signal: controller.signal });
+  } finally {
+    clearTimeout(t);
+  }
+}
+
+/**
+ * Have Supadata make a transcript from the recording's audio (2026-12-18):
+ * about 2 credits a minute, asked for only by the meeting job, for a meeting
+ * whose video still has no captions after two days and within its hub's
+ * monthly budget. A long recording comes back as a job (HTTP 202) to collect
+ * with generatedTranscript; Supadata keeps the result an hour.
+ */
+async function generateViaSupadata(watchUrl: string): Promise<GeneratedTranscript> {
+  const apiKey = hostingEnv.SUPADATA_API_KEY?.trim();
+  const id = extractVideoId(watchUrl);
+  if (!apiKey || !id) {
+    return { status: "failed", error: apiKey ? `Invalid YouTube watch URL: ${watchUrl}` : "no SUPADATA_API_KEY", credits: 0 };
+  }
+  const url = new URL("https://api.supadata.ai/v1/transcript");
+  url.searchParams.set("url", `https://www.youtube.com/watch?v=${id}`);
+  url.searchParams.set("mode", "generate");
+  const res = await supadataGet(url.toString(), apiKey);
+  const credits = billable(res);
+  if (!res.ok && res.status !== 202) {
+    return { status: "failed", error: `Supadata ${res.status}: ${(await res.text()).slice(0, 300)}`, credits };
+  }
+  const data = (await res.json()) as { content?: unknown; error?: string; jobId?: unknown };
+  if (data.error) return { status: "failed", error: `Supadata error: ${data.error}`, credits };
+  if (res.status === 202 || typeof data.jobId === "string") {
+    return { status: "pending", jobId: String(data.jobId ?? ""), credits };
+  }
+  return { status: "done", segments: supadataSegments(data.content), credits };
+}
+
+/** A job generateViaSupadata started. Polling costs nothing. */
+async function collectViaSupadata(jobId: string): Promise<GeneratedTranscript> {
+  const apiKey = hostingEnv.SUPADATA_API_KEY?.trim();
+  if (!apiKey) return { status: "failed", error: "no SUPADATA_API_KEY", credits: 0 };
+  const res = await supadataGet(`https://api.supadata.ai/v1/transcript/${encodeURIComponent(jobId)}`, apiKey);
+  if (res.status === 404) return { status: "failed", error: "the job's result is gone (Supadata keeps it an hour)", credits: 0 };
+  if (!res.ok) return { status: "pending", jobId, credits: 0 };
+  const data = (await res.json()) as { status?: string; content?: unknown; error?: unknown };
+  if (data.status === "completed") return { status: "done", segments: supadataSegments(data.content), credits: 0 };
+  if (data.status === "failed") {
+    return { status: "failed", error: typeof data.error === "string" ? data.error : JSON.stringify(data.error ?? "failed"), credits: 0 };
+  }
+  return { status: "pending", jobId, credits: 0 };
+}
+
 /** The `video` adapter: YouTube transcripts. */
 export const youtubeTranscripts: VideoTranscripts = {
   name: "youtube",
   transcript: (videoUrl) => fetchYouTubeTranscript(videoUrl),
+  generateTranscript: (videoUrl) => generateViaSupadata(videoUrl),
+  generatedTranscript: (jobId) => collectViaSupadata(jobId),
 };
+
