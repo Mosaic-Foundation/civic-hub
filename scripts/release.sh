@@ -14,7 +14,9 @@
 #      each first-party entry CI ran green on this exact commit with the
 #      fingerprint of its files here (scripts/catalog-release-approve.ts,
 #      ADR-015 amendment); the pause for the operator's approval remains only
-#      for what is left (third-party, CI not green, a fingerprint mismatch);
+#      for what is left (third-party, CI not green, a fingerprint mismatch).
+#      CI green on the pinned kernel commit counts too. Dev only: production
+#      approvals are always the operator's own, in the production console;
 #   6. /api/health on the old code: status ok, no schema gaps;
 #      then, when us-jurisdictions.sha256 differs from the live commit's, the
 #      jurisdiction list is loaded (RELEASE_*_DB_ENV in release.config);
@@ -205,6 +207,10 @@ catalog_unapproved() {
 # says, and asks nothing; without, it asks the console to approve and sign
 # the first-party entries CI proved green at HEAD. The key stays on the server.
 release_approve() {
+  # Production: never (Adam, 2026-12-17). Its approvals are the operator's own
+  # press in the production console; the kernel's script and the hub refuse
+  # too. Nothing is printed, so every entry counts as waiting for him.
+  [[ "$TARGET" == "prod" ]] && return 0
   local secret_args=()
   [[ -f "$SECRET_ENV" ]] && secret_args=(--env-file="$SECRET_ENV")
   node --env-file="$DB_ENV" ${secret_args[@]+"${secret_args[@]}"} --import tsx scripts/catalog-release-approve.ts \
@@ -559,7 +565,7 @@ else
       stop "Production mounts $MOUNTED_N of $WANT_N plugin packages: $MOUNTS" \
         "Its hubs see the missing ones as switched off. Approve and sign their entries in the console now, or roll the code back."
     fi
-    note "dev mounts $MOUNTED_N of $WANT_N: approve the waiting entries in dev's console."
+    note "dev mounts $MOUNTED_N of $WANT_N. Approve the waiting entries: ./scripts/approve-dev-plugins.sh (or the dev console)."
   fi
   IFS='|' read -r SIG_MODE SIG_KEY SIG_UNSIGNED <<<"$(signatures)"
   if [[ -z "$SIG_KEY" ]]; then

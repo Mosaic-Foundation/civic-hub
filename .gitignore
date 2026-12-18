@@ -89,6 +89,7 @@ IDEAS.md
 !/scripts/kernel-sync.mjs
 !/scripts/cleanupProdLegacyTables.ts
 !/scripts/cleanupProdProcesses.ts
+!/scripts/approve-dev-plugins.sh
 !/scripts/db-push.sh
 !/scripts/dev-refresh-from-dump.sh
 !/scripts/dev-refresh-reseed.ts
