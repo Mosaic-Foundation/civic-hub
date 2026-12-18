@@ -8,5 +8,6 @@ import pinningUi from "../features/pinning/ui";
 import feedbackUi from "../features/feedback/ui";
 import searchUi from "../features/search/ui";
 import membersUi from "../features/members/ui";
+import roundupUi from "../features/roundup/ui";
 
-export const FEATURE_UI_MODULES: readonly FeatureUi[] = [analyticsUi, fediverseUi, pinningUi, feedbackUi, searchUi, membersUi];
+export const FEATURE_UI_MODULES: readonly FeatureUi[] = [analyticsUi, fediverseUi, pinningUi, feedbackUi, searchUi, membersUi, roundupUi];
