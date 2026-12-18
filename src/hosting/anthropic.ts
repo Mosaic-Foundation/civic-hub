@@ -8,6 +8,8 @@
 import { hostingEnv } from "../config/env.js";
 import { CivicError, UnavailableError } from "../errors/index.js";
 import type {
+  AiBatchOutcome,
+  AiBatchRequest,
   AiConversationInput,
   AiProvider,
   AiResult,
@@ -54,7 +56,11 @@ interface AnthropicResponse {
 }
 
 /** One in-function retry on transient failure (HTTP 5xx or network error), then give up. */
-async function withRetry(call: () => Promise<AiResult>): Promise<AiResult> {
+function withRetry(call: () => Promise<AiResult>): Promise<AiResult> {
+  return withRetryOf(call);
+}
+
+async function withRetryOf<T>(call: () => Promise<T>): Promise<T> {
   try {
     try {
       return await call();
@@ -82,12 +88,24 @@ export const anthropicProvider: AiProvider = {
     if (!apiKey) throw notConfigured();
     return withRetry(() => callClaudeMultiTurnOnce(apiKey, input));
   },
+  submitBatch(requests) {
+    const apiKey = hostingEnv.ANTHROPIC_API_KEY;
+    if (!apiKey) throw notConfigured();
+    // No retry: a send that timed out may have been taken, and a second would
+    // pay for the same work twice. The job asks again on its next run.
+    return submitBatchOnce(apiKey, requests).catch((err) => {
+      throw providerFailure(err);
+    });
+  },
+  batchResults(batchId) {
+    const apiKey = hostingEnv.ANTHROPIC_API_KEY;
+    if (!apiKey) throw notConfigured();
+    return withRetryOf(() => batchResultsOnce(apiKey, batchId));
+  },
 };
 
-async function callClaudeOnce(
-  apiKey: string,
-  input: AiSingleTurnInput,
-): Promise<AiResult> {
+/** The Messages API body for one question, as a single call or a batch request sends it. */
+function singleTurnBody(input: AiSingleTurnInput): Record<string, unknown> {
   const userContent: unknown[] = [];
   if (input.documentBase64) {
     userContent.push({
@@ -110,6 +128,23 @@ async function callClaudeOnce(
     messages: [{ role: "user", content: userContent }],
   };
   if (input.system) body.system = input.system;
+  if (input.effort) body.output_config = { effort: input.effort };
+  return body;
+}
+
+/** The answer's text, its thinking left out. */
+function answerText(data: AnthropicResponse): string {
+  return (data.content ?? [])
+    .filter((c) => c.type === "text" && typeof c.text === "string")
+    .map((c) => c.text as string)
+    .join("");
+}
+
+async function callClaudeOnce(
+  apiKey: string,
+  input: AiSingleTurnInput,
+): Promise<AiResult> {
+  const body = singleTurnBody(input);
 
   const controller = new AbortController();
   const timeoutHandle = setTimeout(() => controller.abort(), CALL_TIMEOUT_MS);
@@ -155,16 +190,87 @@ async function callClaudeOnce(
     );
   }
 
-  const text = (data.content ?? [])
-    .filter((c) => c.type === "text" && typeof c.text === "string")
-    .map((c) => c.text as string)
-    .join("");
-
   return {
-    text,
+    text: answerText(data),
     model: data.model ?? input.model,
     usage: data.usage,
   };
+}
+
+// --- The batch service ----------------------------------------------------------
+//
+// Message Batches: half the price of a single call, answered within hours (at
+// most 24). One POST sends the requests; a GET says whether the batch has
+// ended; its results are a JSON line per request, keyed by custom_id.
+
+const BATCHES_URL = "https://api.anthropic.com/v1/messages/batches";
+
+function apiHeaders(apiKey: string): Record<string, string> {
+  return {
+    "x-api-key": apiKey,
+    "anthropic-version": ANTHROPIC_VERSION,
+    "content-type": "application/json",
+  };
+}
+
+async function batchFetch(apiKey: string, url: string, init: RequestInit = {}): Promise<Response> {
+  const controller = new AbortController();
+  const timeoutHandle = setTimeout(() => controller.abort(), CALL_TIMEOUT_MS);
+  try {
+    const res = await fetch(url, { ...init, headers: apiHeaders(apiKey), signal: controller.signal });
+    if (!res.ok) {
+      const errText = await res.text();
+      const err = new Error(`Anthropic API ${res.status}: ${errText.slice(0, 300)}`);
+      (err as Error & { transient?: boolean; provider?: boolean }).transient = res.status >= 500 && res.status < 600;
+      (err as Error & { provider?: boolean }).provider = true;
+      throw err;
+    }
+    return res;
+  } finally {
+    clearTimeout(timeoutHandle);
+  }
+}
+
+interface BatchLine {
+  custom_id: string;
+  result: { type: "succeeded"; message: AnthropicResponse } | { type: "errored"; error?: { error?: { type?: string; message?: string }; type?: string; message?: string } } | { type: "expired" | "canceled" };
+}
+
+async function submitBatchOnce(apiKey: string, requests: AiBatchRequest[]): Promise<{ batchId: string }> {
+  const res = await batchFetch(apiKey, BATCHES_URL, {
+    method: "POST",
+    body: JSON.stringify({
+      requests: requests.map((r) => ({ custom_id: r.customId, params: singleTurnBody(r.input) })),
+    }),
+  });
+  const data = (await res.json()) as { id?: string };
+  if (!data.id) throw Object.assign(new Error("Anthropic batch: no id in the answer"), { provider: true });
+  return { batchId: data.id };
+}
+
+async function batchResultsOnce(apiKey: string, batchId: string): Promise<AiBatchOutcome[] | null> {
+  const res = await batchFetch(apiKey, `${BATCHES_URL}/${encodeURIComponent(batchId)}`);
+  const batch = (await res.json()) as { processing_status?: string; results_url?: string | null };
+  if (batch.processing_status !== "ended" || !batch.results_url) return null;
+  const lines = (await (await batchFetch(apiKey, batch.results_url)).text())
+    .split("\n")
+    .filter((l) => l.trim().length > 0)
+    .map((l) => JSON.parse(l) as BatchLine);
+  return lines.map((line): AiBatchOutcome => {
+    const r = line.result;
+    if (r.type === "succeeded") {
+      return {
+        customId: line.custom_id,
+        ok: true,
+        result: { text: answerText(r.message), model: r.message.model, usage: r.message.usage },
+      };
+    }
+    if (r.type === "errored") {
+      const e = r.error?.error ?? r.error;
+      return { customId: line.custom_id, ok: false, error: `errored: ${e?.type ?? ""} ${e?.message ?? ""}`.trim() };
+    }
+    return { customId: line.custom_id, ok: false, error: r.type };
+  });
 }
 
 async function callClaudeMultiTurnOnce(
