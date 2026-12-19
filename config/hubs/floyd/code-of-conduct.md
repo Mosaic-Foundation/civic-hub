@@ -1,7 +1,7 @@
 # Code of Conduct
 
-*Last updated: 2026-12-14*
-*Version: 1.3*
+*Last updated: 2026-12-19*
+*Version: 1.4*
 
 The Floyd Civic Hub is a place for residents of Floyd County to engage with each other and with local government. For that to work, everyone needs to be able to participate without being harassed, attacked, or drowned out. This Code of Conduct describes how we keep the Hub civil — and, just as important, how we avoid the far worse problem of silencing opinions we happen to disagree with.
 
@@ -12,6 +12,7 @@ The Floyd Civic Hub is a place for residents of Floyd County to engage with each
 - Don't share anyone's private information, or repost private things about people from other sites.
 - No spam, and don't pretend to be someone else.
 - Speak for yourself: no posting for pay on someone else's behalf, and no faking how much support or opposition something has.
+- The events calendar doesn't list events run by political parties or campaigns, whatever the party.
 - Opinions are never removed for being unpopular. Admins remove posts that break these rules, log every removal, and tell you why when they can. You can appeal at contact@civic.social.
 
 ## Our north star: decorum, not opinion
@@ -35,6 +36,7 @@ Content that:
 - **Is spam or obvious off-topic noise** — repetitive posts, commercial solicitation, or content unrelated to Floyd County civic matters.
 - **Impersonates another person** or misrepresents your identity or affiliation to mislead others.
 - **Is posted for pay on someone else's behalf, or fakes how much support or opposition something has** — for example, one person or group posting through several accounts, or people working together to look like unconnected neighbors who happen to agree. Residents organizing openly is fine: asking neighbors to weigh in, sharing a proposal, or speaking as members of a group you name.
+- **Is an event run by a political party or a candidate's campaign**, of any party. The events calendar is for public meetings, hearings and community events open to everyone, so party and campaign events aren't listed, whoever runs them. You can still talk about parties, candidates and elections in comments, under the rules above.
 - **Endangers or sexualizes minors** in any way.
 - **Incites imminent violence** or provides specific targets and means for harm.
 
