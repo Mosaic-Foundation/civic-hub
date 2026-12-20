@@ -17,6 +17,7 @@
     "LICENSING.md"
   ],
   "kernelOnly": [
+    "AGENTS.md",
     "CLAUDE.md",
     "README.md",
     "docs/ARCHITECTURE.md",
