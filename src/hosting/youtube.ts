@@ -47,6 +47,12 @@ export function extractVideoId(watchUrl: string): string | null {
       const id = u.pathname.replace(/^\//, "").split("/")[0] ?? "";
       if (/^[A-Za-z0-9_-]{11}$/.test(id)) return id;
     }
+    // youtube.com/live/{id}, /embed/{id}, /shorts/{id}: a county's agendas
+    // page links its streams as /live/ (Floyd, Dec 2026)
+    if (/^((www|m)\.)?youtube\.com$/i.test(u.hostname)) {
+      const [kind, id] = u.pathname.split("/").filter(Boolean);
+      if ((kind === "live" || kind === "embed" || kind === "shorts") && /^[A-Za-z0-9_-]{11}$/.test(id ?? "")) return id!;
+    }
     return null;
   } catch {
     return null;
